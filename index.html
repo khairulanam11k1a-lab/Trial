@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DocDeck - PDF Editor</title>
+<meta name="description" content="DocDeck: PDF editor, converter, photo editor and file tools in your browser.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="claude:search" content="DocDeck, a browser PDF editor with simple Word, Excel and PowerPoint editors and a 3D model viewer. Upload a PDF or photo, edit existing text, merge, split, fill, translate, add or cover text, highlight, draw, move items, rotate or delete pages, sign, compress, OCR to text and convert between PDF, Word, Excel, PowerPoint, images, Python notebooks and 3D files such as STEP, STL, 3MF and OBJ.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<link rel="stylesheet" href="core/style.css">
+<script src="core/theme.js"></script>
+</head>
+<body data-view="home">
+<header>
+  <nav><button id="navBack" hidden aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> Back</button><button data-go="home" class="brand"><img src="logo.svg" alt="" width="26" height="26">DocDeck</button>
+    <button data-go="edit" id="back" hidden>PDF</button>
+    <div class="tabs">
+      <button data-go="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button>
+      <button data-go="word"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="m8 12 1.5 6 2.5-5 2.5 5 1.5-6"/></svg>Office</button>
+      <button data-go="transfer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="m15 4 4 4-4 4"/><path d="M20 16H5"/><path d="m9 12-4 4 4 4"/></svg>Transfer</button>
+      <button data-go="convert"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Tools</span></button>
+    </div>
+    <button id="theme" type="button" aria-label="Dark mode" title="Dark mode"></button>
+  </nav>
+  <div id="bar">
+  <div class="row">
+    <label class="btn primary">Upload<input id="file" type="file" accept="application/pdf,.pdf,image/*" hidden></label>
+    <button id="save" class="primary" disabled>Download</button>
+    <button id="undo" disabled aria-label="Undo" title="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="redo" disabled aria-label="Redo" title="Redo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  </div>
+  <div id="tools" hidden>
+    <div class="row">
+      <button data-tool="pan" class="on">Scroll</button>
+      <button data-tool="edit">Edit text</button>
+      <button data-tool="text">Add text</button>
+      <button data-tool="white">Cover</button>
+      <button data-tool="erase">Erase</button>
+      <button data-tool="mark">Highlight</button>
+      <button data-tool="pen">Pen</button>
+      <button data-tool="move">Move</button>
+    </div>
+    <div class="row">
+      <input id="color" type="color" value="#111111" aria-label="Color">
+      <select id="size" aria-label="Text size"><option>10</option><option>12</option><option selected>14</option><option>18</option><option>24</option><option>36</option></select>
+      <button id="del" disabled>Delete selected</button>
+      <button id="prev" aria-label="Previous page">‹</button><span id="num"></span><button id="next" aria-label="Next page">›</button>
+      <button id="rot">Rotate</button>
+      <button id="drop">Remove page</button>
+      <button id="sign">Sign</button>
+      <button id="merge">Merge PDF</button><input type="file" id="mergeFile" accept=".pdf" multiple hidden>
+    </div>
+  </div>
+  </div>
+  <div id="msg" role="status"></div>
+</header>
+<main>
+  <div id="signing" hidden><b>Draw your signature</b><canvas id="pad" width="600" height="240"></canvas><button id="place" class="primary">Add to page</button> <button id="clear">Clear</button> <button id="cancel">Cancel</button></div>
+  <section id="tool">
+  <h2 id="tTitle"></h2><p id="tNeed"></p>
+  <div id="tSlots"></div>
+  <button id="tMore">+ Add another file</button>
+  <button id="tRun" class="primary"></button>
+  </section>
+  <div id="result" hidden><textarea id="out" aria-label="Result text" rows="12"></textarea><button id="txt">Download .txt</button></div>
+  <div id="trPanel" class="panel" hidden>
+  <h2>Translate PDF</h2>
+  <div id="langBox"><b>1. Choose a language</b>
+  <input type="search" id="langFind" placeholder="Search language…" aria-label="Search language" autocomplete="off">
+  <select id="lang" size="6" aria-label="Translate into"></select></div>
+  <b>2. Choose your PDF</b>
+  <input type="file" id="trFile" accept=".pdf" aria-label="PDF file">
+  <button id="trPdf" class="primary">3. Translate PDF (same design)</button>
+  <button id="trGo">Text only (.txt)</button>
+  <button id="trSave" class="primary" hidden>Download translated PDF</button>
+  </div>
+  <div id="opts" class="panel" hidden></div>
+  <div id="splitter" class="panel" hidden><b id="splitN"></b><input id="range" placeholder="Pages, e.g. 1-3, 5" aria-label="Pages"><button id="splitGo" class="primary">Split</button></div>
+  <div id="filler" class="panel" hidden><div id="fields"></div><button id="fillGo" class="primary">Download filled PDF</button></div>
+  <section id="home">
+  <div class="hero">
+  <span class="pill">Free PDF editor in your browser</span>
+  <h1>Edit your PDF in seconds</h1>
+  <p>DocDeck keeps your everyday document work in one place. Fix a line in a PDF, sign a form, make a file smaller or turn a photo into a PDF, on your phone or computer, with no watermark.</p>
+  <label id="empty"><b>Tap or drop your PDF here</b><span class="btn primary">Upload a PDF</span><small>PDF or photo · max 100 MB</small><input type="file" id="pick" accept="application/pdf,.pdf,image/*" hidden></label>
+  </div>
+  <h2 class="mid">What you can do</h2>
+  <p class="lead">Four things people use most. Every other tool is on the Tools page.</p>
+  <div class="cats">
+  <div class="cat"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></span><h2>Edit and sign PDF</h2><p>Tap a line to change the words already on the page. You can add new text, highlight, draw, erase and place your signature.</p><p>Made a mistake? Undo and redo take you back and forward, one step at a time.</p><div class="chips"><button data-job="edit">Edit a PDF</button></div></div>
+  <div class="cat"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-4"/><path d="M20 16H6l3 4"/></svg></span><h2>Convert and organize</h2><p>Turn Word, Excel, PowerPoint or JPG into PDF, or take a PDF back to an editable file.</p><p>Merge several files, split one, remove pages or compress a PDF so it is easier to send.</p><div class="chips"><button data-go="convert">See all tools</button></div></div>
+  <div class="cat"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><h2>Office and photo</h2><p>Open and edit Word, Excel and PowerPoint files without installing anything.</p><p>In the photo editor you can change text inside a picture, add new text and highlight it.</p><div class="chips"><button data-go="word">Open Office</button><button data-job="photo">Photo Editor</button></div></div>
+  <div class="cat"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15"/><path d="m15 4 4 4-4 4"/><path d="M20 16H5"/><path d="m9 12-4 4 4 4"/></svg></span><h2>File Transfer</h2><p>Move a file from phone to PC or PC to phone. Choose it, get a 6-digit code and type the code on the other device.</p><p>The code and the file last 3 minutes.</p><div class="chips"><button data-go="transfer">Send or receive</button></div></div>
+  </div>
+  <h2 class="mid">How it works</h2>
+  <div class="steps"><div><b>1</b><h3>Upload</h3><p>Pick a PDF or photo from your device, or drop it on the box above.</p></div><div><b>2</b><h3>Edit</h3><p>Choose a tool and make your changes. Check the page before you save.</p></div><div><b>3</b><h3>Download</h3><p>Save the finished file to your phone or computer.</p></div></div>
+  <h2 class="mid">Questions</h2>
+  <div class="faq"><details><summary>Is it free?</summary><p>Yes. You can edit, convert and download without paying, and DocDeck adds no watermark to your files.</p></details>
+  <details><summary>Are my files uploaded?</summary><p>PDF editing runs in your browser. AI tools send content to Claude, and File Transfer keeps the file online for 3 minutes, then deletes it.</p></details>
+  <details><summary>Can it open CAD files?</summary><p>Yes. The 3D viewer opens STL, STEP, IGES, OBJ, 3MF, DXF and Abaqus INP files. You find it on the Tools page.</p></details></div>
+  </section>
+  <div id="stage" hidden></div>
+  <section id="convert">
+  <h1>All tools</h1>
+  <input id="toolFind" type="search" placeholder="Search a tool, e.g. merge, word, stl" aria-label="Search tools">
+  <p id="toolNone" hidden>No tool found.</p>
+  <div class="group"><h2>Edit and sign</h2><p>Change, mark and sign your PDF</p><div class="tiles"><button data-job="edit"><span aria-hidden="true">✏️</span>Edit PDF</button><button data-job="sign"><span aria-hidden="true">✍️</span>Sign PDF</button><button data-job="fill"><span aria-hidden="true">📝</span>PDF Forms</button><button data-job="watermark"><span aria-hidden="true">💧</span>Add watermark</button><button data-job="numbers"><span aria-hidden="true">🔢</span>Add page numbers</button><button data-job="rotate"><span aria-hidden="true">🔄</span>Rotate PDF</button><button data-job="crop"><span aria-hidden="true">✂️</span>Crop PDF</button></div></div>
+  <div class="group"><h2>Organize and shrink</h2><p>Pages, size and scans</p><div class="tiles"><button data-job="merge"><span aria-hidden="true">🔗</span>Merge PDF</button><button data-job="split"><span aria-hidden="true">🪓</span>Split PDF</button><button data-job="compress"><span aria-hidden="true">🗜️</span>Compress PDF</button><button data-job="organize"><span aria-hidden="true">🗂️</span>Organize PDF</button><button data-job="removePages"><span aria-hidden="true">🗑️</span>Remove pages</button><button data-job="extractPages"><span aria-hidden="true">📤</span>Extract pages</button><button data-scan><span aria-hidden="true">📷</span>Scan to PDF</button><button data-job="scan"><span aria-hidden="true">🔍</span>OCR PDF</button><button data-job="repair"><span aria-hidden="true">🛠️</span>Repair PDF</button></div></div>
+  <div class="group"><h2>Convert to PDF</h2><p>Any file into a PDF</p><div class="tiles"><button data-job="wordPdf"><span aria-hidden="true">📘</span>Word to PDF</button><button data-job="excelPdf"><span aria-hidden="true">📗</span>Excel to PDF</button><button data-job="pptxPdf"><span aria-hidden="true">📙</span>PowerPoint to PDF</button><button data-job="jpgPdf"><span aria-hidden="true">🖼️</span>JPG to PDF</button><button data-job="pngPdf"><span aria-hidden="true">🌄</span>PNG to PDF</button><button data-job="htmlFile"><span aria-hidden="true">🌐</span>HTML to PDF</button><button data-job="epubPdf"><span aria-hidden="true">📚</span>EPUB to PDF</button><button data-job="pyPdf"><span aria-hidden="true">🐍</span>.py / .ipynb to PDF</button></div></div>
+  <div class="group"><h2>Convert from PDF</h2><p>A PDF into other files</p><div class="tiles"><button data-job="pdfWord"><span aria-hidden="true">📘</span>PDF to Word</button><button data-job="pdfExcel"><span aria-hidden="true">📗</span>PDF to Excel</button><button data-job="pdfPptx"><span aria-hidden="true">📙</span>PDF to PowerPoint</button><button data-job="pdfJpg"><span aria-hidden="true">🖼️</span>PDF to JPG</button><button data-job="pdfPng"><span aria-hidden="true">🌄</span>PDF to PNG</button><button data-job="pdfHtml"><span aria-hidden="true">🌐</span>PDF to HTML</button><button data-job="pdfEpub"><span aria-hidden="true">📚</span>PDF to EPUB</button><button data-job="markdown"><span aria-hidden="true">⬇️</span>PDF to Markdown</button></div></div>
+  <div class="group"><h2>Security and AI</h2><p>Protect, check, read and translate</p><div class="tiles"><button data-job="protect"><span aria-hidden="true">🔒</span>Protect PDF</button><button data-job="unlock"><span aria-hidden="true">🔓</span>Unlock PDF</button><button data-job="redact"><span aria-hidden="true">⬛</span>Redact PDF</button><button data-job="compare"><span aria-hidden="true">⚖️</span>Compare PDF</button><button data-job="summarize"><span aria-hidden="true">✨</span>AI Summarizer</button><button data-job="translate"><span aria-hidden="true">🌏</span>Translate PDF</button></div></div>
+  <div class="group"><h2>Office and sharing</h2><p>Edit office files and send them</p><div class="tiles"><button data-go="word"><span aria-hidden="true">📄</span>Word editor</button><button data-go="excel"><span aria-hidden="true">📊</span>Excel editor</button><button data-go="slides"><span aria-hidden="true">📽️</span>PowerPoint editor</button><button data-job="odfPptx"><span aria-hidden="true">🔁</span>ODF to PPTX</button><button data-go="transfer"><span aria-hidden="true">📲</span>File Transfer</button></div></div>
+  <div class="group"><h2>CAD and 3D</h2><p>View and convert models and drawings</p><div class="tiles"><button data-job="view3d"><span aria-hidden="true">🧊</span>3D Viewer</button><button data-job="stepStl"><span aria-hidden="true">⚙️</span>STEP to STL</button><button data-job="igesStl"><span aria-hidden="true">🔩</span>IGES to STL</button><button data-job="objStl"><span aria-hidden="true">🔺</span>OBJ to STL</button><button data-job="mfStl"><span aria-hidden="true">🖨️</span>3MF to STL</button><button data-job="stl3mf"><span aria-hidden="true">📦</span>STL to 3MF</button><button data-job="cad"><span aria-hidden="true">📐</span>DXF to PDF</button><button data-job="cad"><span aria-hidden="true">🕸️</span>Abaqus .INP to PDF</button></div></div>
+  <div class="group"><h2>Photo and ID Card</h2><p>Pictures and card copies</p><div class="tiles"><button data-job="photo"><span aria-hidden="true">🎨</span>Photo Editor</button><button data-job="idcard"><span aria-hidden="true">🪪</span>ID Card: front + back</button></div></div>
+  </section>
+  <section id="transfer">
+  <h1>File Transfer</h1>
+  <p id="tfInfo">Send a file from one device and get it on another with a 6-digit code. Any file up to 20 MB. It is kept online for 3 minutes, then deleted.</p>
+  <div class="cat"><h2>Send</h2><label class="btn primary">Choose a file<input type="file" id="tfSend" hidden></label>
+  <div id="tfSent" hidden><p>Your code</p><b id="tfCode"></b><p>Deletes in <b id="tfTime"></b></p></div></div>
+  <div class="cat"><h2>Receive</h2><div class="row"><input id="tfIn" inputmode="numeric" maxlength="7" placeholder="6-digit code" aria-label="6-digit code"><button id="tfGet" class="primary">Find file</button></div>
+  <div id="tfFound" hidden><p id="tfName"></p><button id="tfDown" class="primary">Download</button></div></div>
+  <p id="tfMsg" role="status"></p>
+  </section>
+  <section id="word">
+  <div class="office-sw"><button data-go="word" class=on>Word</button><button data-go="excel">Excel</button><button data-go="slides">PowerPoint</button></div>
+  <div class="row"><label class="btn">Open .docx<input type="file" id="wordOpen" accept=".docx" hidden></label><button id="wordSave" class="primary">Save .docx</button><button id="wordPrint">Save PDF</button></div>
+  <div class="row"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-cmd="underline" aria-label="Underline"><u>U</u></button><button data-cmd="formatBlock" data-arg="h2">Heading</button><button data-cmd="formatBlock" data-arg="p">Normal</button><button data-cmd="insertUnorderedList">• List</button><button data-cmd="insertOrderedList">1. List</button><button data-cmd="justifyLeft">Left</button><button data-cmd="justifyCenter">Center</button><button data-cmd="undo" aria-label="Undo">↶</button><button data-cmd="redo" aria-label="Redo">↷</button></div>
+  <div id="paper" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document" data-empty="Type here…"></div>
+  </section>
+  <section id="excel">
+  <div class="office-sw"><button data-go="word">Word</button><button data-go="excel" class=on>Excel</button><button data-go="slides">PowerPoint</button></div>
+  <div class="row"><label class="btn">Open Excel / CSV<input type="file" id="xOpen" accept=".xlsx,.xls,.csv" hidden></label><button id="xSave" class="primary">Save .xlsx</button><button id="xPdf">Save PDF</button></div>
+  <div class="row"><select id="xSheet" aria-label="Sheet"></select><button id="xRow">+ Rows</button><button id="xCol">+ Column</button></div>
+  <div class="row bar"><b id="xCell"></b><input id="xBar" aria-label="Cell content" placeholder="Value or formula, e.g. =SUM(A1:A5)"></div>
+  <div id="xWrap"><table id="xGrid"></table></div>
+  </section>
+  <section id="slides">
+  <div class="office-sw"><button data-go="word">Word</button><button data-go="excel">Excel</button><button data-go="slides" class=on>PowerPoint</button></div>
+  <div class="row"><label class="btn">Open .pptx<input type="file" id="sOpen" accept=".pptx" hidden></label><button id="sSave" class="primary">Save .pptx</button></div>
+  <div class="row"><button id="sPrev" aria-label="Previous slide">‹</button><span id="sNum"></span><button id="sNext" aria-label="Next slide">›</button><button id="sAdd">+ Slide</button><button id="sDel">Delete</button></div>
+  <div id="card"><textarea id="sTitle" rows="1" placeholder="Slide title" aria-label="Slide title"></textarea><textarea id="sBody" rows="7" placeholder="Slide text" aria-label="Slide text"></textarea><img id="sImg" alt="Slide picture" hidden></div>
+  <div class="row"><label class="btn">Add picture<input type="file" id="sPic" accept="image/*" hidden></label><button id="sNoImg">Remove picture</button></div>
+  </section>
+  <section id="viewer">
+  <div class="row"><button data-job="view3d" class="primary">Open 3D file</button><button id="vReset">Reset view</button><button id="vWire">Wireframe</button></div>
+  <div id="vBox"></div>
+  <p id="vInfo"></p>
+  </section>
+  <input type="file" id="other" hidden>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="edit-pdf/pdf-editor.js"></script>
+<script src="core/shared.js"></script>
+<script src="edit-pdf/sign.js"></script>
+<script src="optimize-pdf/compress.js"></script>
+<script src="optimize-pdf/ocr.js"></script>
+<script src="convert/from-pdf.js"></script>
+<script src="convert/to-pdf.js"></script>
+<script src="convert/odf-pptx.js"></script>
+<script src="convert/code-pdf.js"></script>
+<script src="cad/cad.js"></script>
+<script src="organize-pdf/merge-split.js"></script>
+<script src="edit-pdf/forms.js"></script>
+<script src="edit-pdf/page-tools.js"></script>
+<script src="security/security.js"></script>
+<script src="intelligence/intelligence.js"></script>
+<script src="intelligence/translate.js"></script>
+<script src="office/word.js"></script>
+<script src="office/powerpoint.js"></script>
+<script src="intelligence/language-list.js"></script>
+<script src="office/excel.js"></script>
+<script src="cad/3d-viewer.js"></script>
+<script src="id-card/id-card.js"></script>
+<script src="photo/photo-editor.js"></script>
+<script src="transfer/config.js"></script>
+<script src="transfer/drive.js"></script>
+<script src="core/tool-search.js"></script>
+<script src="office/fullpage.js"></script>
+<script src="office/app.js"></script>
+<script src="office/design.js"></script>
+<script src="office/word-pages.js"></script>
+<script src="office/ribbon.js"></script>
+<script src="office/insert.js"></script>
+<script src="office/excel-tools.js"></script>
+<script src="office/ppt-tools.js"></script>
+<script src="office/opened-tools.js"></script>
+<script src="core/crop.js"></script>
+<script src="core/tool-page.js"></script>
+</body>
+</html>
