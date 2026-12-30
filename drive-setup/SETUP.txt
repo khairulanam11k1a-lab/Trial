@@ -20,4 +20,12 @@ Good to know
 - Anyone who can open your web can put files in your Drive (up to 20 MB each, 20 at a time).
 - Drive's trigger runs once a minute, so a file can stay up to about 1 minute longer than 3.
   Its code stops working after 3 minutes as soon as anyone uses Transfer or the trigger runs.
-- OCR, translate, summarize and reading old text in photos work only inside Claude.
+- OCR and reading old text in photos run in the visitor's browser.
+
+C. Translate and Summarize (no key box, key stays private)
+1. Make a key at https://aistudio.google.com/apikey  (do not add billing).
+2. In the script project: Project Settings (gear) > Script properties > Add:
+      Property: GEMINI_KEY     Value: your key
+3. Paste the new Code.gs, save, choose "setup", press Run and allow access.
+4. Deploy > Manage deployments > pencil > Version: New version > Deploy.
+   The URL stays the same.
