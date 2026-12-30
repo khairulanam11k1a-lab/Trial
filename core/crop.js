@@ -34,7 +34,7 @@ window.cropImage=async function(file,note='',ratio=0){
   return new Promise(done=>{
     const W=im.naturalWidth, H=im.naturalHeight, M=16, k=Math.min(1,(innerWidth-32-2*M)/W,(innerHeight-230)/H);
     const w=Math.round(W*k), h=Math.round(H*k);
-    const shade=make('div','position:fixed;inset:0;z-index:50;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px');
+    const shade=make('div','position:fixed;inset:0;z-index:80;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px');
     shade.setAttribute('role','dialog');shade.setAttribute('aria-label','Crop photo');
     const title=make('b','color:#fff;text-align:center','Put the dots on the corners'+note);
     const c=make('canvas','touch-action:none;max-width:100%');c.width=w+2*M;c.height=h+2*M;
@@ -81,7 +81,8 @@ window.cropImage=async function(file,note='',ratio=0){
 const passed=new WeakSet();
 addEventListener('change',async e=>{
   const input=e.target;
-  if(input.type!=='file'||passed.has(e)||input.closest('.photo'))return;
+  // File Transfer sends the file exactly as it is
+  if(input.type!=='file'||passed.has(e)||input.closest('.photo,#transfer'))return;
   const files=[...input.files];
   if(!files.some(isImage))return;
   e.stopImmediatePropagation();

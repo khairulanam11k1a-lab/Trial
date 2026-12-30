@@ -1,5 +1,5 @@
 // page-tools
-TOOLS.edit=[async f=>{await open(f)},'.pdf,image/*'];
+TOOLS.edit=[async(f,files)=>{for(const x of files||[f])await open(x)},'.pdf,image/*'];
 async function repair(f){
   let out;
   try{

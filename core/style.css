@@ -97,8 +97,10 @@ button:not(:disabled):hover,.btn:hover{border-color:var(--acc)}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
   .tabs button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:4px 2px}
   main{padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
-  #tools .row,#bar>.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
+  /* every tool stays on screen, nothing to scroll sideways */
+  #tools .row,#bar>.row{flex-wrap:wrap;gap:4px;margin-bottom:4px}
   #tools .row>*,#bar>.row>*{flex:none;white-space:nowrap}
+  #tools button,#bar>.row>button,#bar>.row>label{padding:6px 9px;font-size:13px}
 }
 
 /* photo editor */
@@ -401,3 +403,27 @@ html[data-theme=dark] #excel.app .app-stage{background:#fff}
 #slides.app #card>.ph{position:absolute;z-index:3;touch-action:none}#slides.app #card>.ph[hidden]{display:none}
 #slides.app #card>.ph.rs{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--app,#d6246e);box-sizing:border-box;cursor:nwse-resize}
 .shape .grip{z-index:2}.shape .mv{z-index:2}
+/* selected item on a PDF page */
+.sheet canvas{touch-action:manipulation}.drawing canvas{touch-action:none}.picking canvas{touch-action:manipulation}
+.pick{position:absolute;z-index:4;border:2px dashed #5563e8;box-sizing:content-box;margin:-2px;cursor:move;touch-action:none}
+.pick[hidden]{display:none}
+.pick-bar{position:absolute;left:0;bottom:calc(100% + 8px);display:flex;gap:4px;white-space:nowrap}.pick-bar.below{bottom:auto;top:calc(100% + 14px)}
+.pick-bar button{padding:4px 10px;font-size:13px;background:#fff;color:#111;border:1px solid #c9cbe0;border-radius:8px;box-shadow:0 2px 8px #0003}.pick-bar button[hidden]{display:none}
+.pick-size{position:absolute;right:-13px;bottom:-13px;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #5563e8;box-sizing:border-box;cursor:nwse-resize;touch-action:none}
+.type-move{position:absolute;z-index:5;background:#5563e8;color:#fff;border-radius:8px;padding:3px 10px;font:13px sans-serif;cursor:move;touch-action:none;user-select:none}
+#stage.penning canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 26l2-8L19 3a3 3 0 0 1 4 0l2 2a3 3 0 0 1 0 4L10 24z' fill='%23ffd23f' stroke='%23111' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M2 26l2-8 6 6z' fill='%23111'/%3E%3C/svg%3E") 2 26,crosshair}
+#docTabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center}#docTabs[hidden],body:not([data-view=edit]) #docTabs{display:none}
+.doc-tab{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:100%}
+.doc-tab button{border:0;border-radius:0;padding:6px 10px;font-size:13px}.doc-tab button:first-child{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-tab.on{border-color:#5563e8;box-shadow:inset 0 -3px #5563e8}
+/* preview before download */
+.pv{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg,#eef0f8)}
+.pv-top,.pv-actions{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.pv-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-actions{border-top:1px solid var(--line);border-bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.pv-actions button{flex:1}
+.pv-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.pv-body>canvas,.pv-body>img{display:block;max-width:100%;height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 2px 12px #0003}
+.pv-body pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
+.pv-body iframe{width:100%;height:100%;border:0;background:#fff}
+.pv-doc,.pv-sheet{overflow:auto}.pv-doc .docx-wrapper{padding:0;background:transparent}.pv-doc section.docx{max-width:100%;color:#111}
+.pv-sheet{background:#fff;color:#111;margin:6px 0 16px}.pv-sheet table{border-collapse:collapse;font-size:12px}.pv-sheet td{border:1px solid #ccc;padding:3px 8px;white-space:nowrap}

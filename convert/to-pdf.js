@@ -56,7 +56,6 @@ async function epubPdf(f){
   }
   await htmlPdf(sections,stem(f)+'.pdf');
 }
-TOOLS.jpgPdf=[images,'.jpg,.jpeg,image/jpeg,image/heic',1];
-TOOLS.pngPdf=[images,'.png,image/png',1];
+TOOLS.imgPdf=[images,'.jpg,.jpeg,.png,image/jpeg,image/png,image/heic',1];
 TOOLS.htmlFile=[htmlFile,'.html,.htm'];
 TOOLS.epubPdf=[epubPdf,'.epub'];

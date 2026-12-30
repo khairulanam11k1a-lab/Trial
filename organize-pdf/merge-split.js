@@ -41,18 +41,6 @@ $('splitGo').onclick=async()=>{
 };
 TOOLS.merge=[merge,'.pdf',1];
 TOOLS.split=[split,'.pdf'];
-const picker=remove=>async f=>{
-  const doc=await pdfLoad(f), n=doc.getPageCount();
-  ask(`${remove?'Remove':'Extract'} pages: ${f.name} (${n} pages)`,[['pages','Pages, e.g. 1-3, 5','text']],remove?'Remove pages':'Extract pages',async v=>{
-    const list=pageList(v.pages,n);
-    if(!list)return say(`Use page numbers from 1 to ${n}, like 1-3, 5.`);
-    const keep=remove?doc.getPageIndices().filter(i=>!list.includes(i)):list;
-    if(!keep.length)return say('At least one page must remain.');
-    const out=await PDFLib.PDFDocument.create();(await out.copyPages(doc,keep)).forEach(p=>out.addPage(p));
-    await save(out,f,remove?'trimmed':'extracted');
-  });
-  say('');
-};
 async function organize(f){
   const doc=await pdfLoad(f), view_=await openPdf(f);
   if(view_.numPages>100)return say('Organize works with up to 100 pages.');
@@ -110,6 +98,4 @@ function scanPdf(){
   go.onclick=async()=>{if(!shots.length)return say('Add a photo or picture first.');say('Making PDF…');try{await images(new File([],'scan.jpg'),shots)}catch(e){say('Could not read a photo.')}};
   box.append(row,count,list,go);box.hidden=false;say('');
 }
-TOOLS.removePages=[picker(true),'.pdf'];
-TOOLS.extractPages=[picker(false),'.pdf'];
 TOOLS.organize=[organize,'.pdf'];

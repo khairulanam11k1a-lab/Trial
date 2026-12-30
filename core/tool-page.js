@@ -1,6 +1,6 @@
 // Every tool opens on its own page with its own upload boxes.
 {
-const TWO={merge:['First PDF','Second PDF'],compare:['Old PDF','New PDF'],idcard:['Front side','Back side']}, MANY=['jpgPdf','pngPdf'];
+const TWO={merge:['First PDF','Second PDF'],compare:['Old PDF','New PDF'],idcard:['Front side','Back side']}, MANY=['imgPdf','edit'];
 const EDITOR=['edit','sign','redact'];
 let job=null;
 const slots=$('tSlots'), run=$('tRun'), more=$('tMore');
@@ -22,7 +22,7 @@ function openTool(name,title){
   if(busy)return say('Please wait for the current file to finish.');
   commit();say('');job=name;
   show('tool');['trPanel','opts','splitter','filler','result'].forEach(i=>$(i).hidden=true);
-  $('tTitle').textContent=title;slots.textContent='';
+  $('tTitle').textContent=title;window.keyBox?.(name);slots.textContent='';
   const own=job==='translate'||job==='scanPdf';
   run.hidden=own;more.hidden=job!=='merge';
   $('tNeed').textContent=TWO[job]?'This tool needs 2 files.':'';

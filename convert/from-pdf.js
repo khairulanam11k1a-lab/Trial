@@ -68,8 +68,10 @@ async function pdfEpub(f){
   z.file('book.opf',`<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:${crypto.randomUUID()}</dc:identifier><dc:title>${title}</dc:title><dc:language>en</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${pages.map((p,i)=>`<item id="p${i}" href="p${i}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${pages.map((p,i)=>`<itemref idref="p${i}"/>`).join('')}</spine></package>`);
   await give(stem(f)+'.epub',await z.generateAsync({type:'blob'}),'EPUB downloaded. Text only.');
 }
-TOOLS.pdfJpg=[pdfImages('image/jpeg','jpg'),'.pdf'];
-TOOLS.pdfPng=[pdfImages('image/png','png'),'.pdf'];
+TOOLS.pdfImg=[async f=>{
+  ask(`PDF to Image: ${f.name}`,[['kind','Picture type',['JPG','PNG']]],'Convert',v=>pdfImages(v.kind==='PNG'?'image/png':'image/jpeg',v.kind.toLowerCase())(f));
+  say('');
+},'.pdf'];
 TOOLS.pdfPptx=[pdfPptx,'.pdf'];
 TOOLS.pdfHtml=[pdfHtml,'.pdf'];
 TOOLS.pdfEpub=[pdfEpub,'.pdf'];
